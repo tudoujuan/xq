@@ -296,6 +296,13 @@
             border-radius: 8px;
             color: white;
             text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
         }
 
         .stat-card:nth-child(2) {
@@ -525,6 +532,103 @@
             opacity: 0.5;
             cursor: not-allowed;
         }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .card-header h4 {
+            margin: 0;
+        }
+
+        .card-toggle {
+            font-size: 20px;
+            transition: transform 0.3s;
+        }
+
+        .card-toggle.collapsed {
+            transform: rotate(-90deg);
+        }
+
+        .card-content {
+            margin-top: 15px;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .card-content.collapsed {
+            display: none;
+        }
+
+        .card-action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .material-selector-btn {
+            background: #3498db;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .material-selector-btn:hover {
+            background: #2980b9;
+        }
+
+        .selected-material-display {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f0f8ff;
+            border-radius: 4px;
+            border: 1px solid #b3d9ff;
+        }
+
+        .modal-large {
+            max-width: 900px !important;
+        }
+
+        .modal-content-large {
+            max-width: 900px !important;
+            width: 95% !important;
+        }
+
+        .material-selector-search {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .material-selector-table {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .material-selector-table table {
+            margin: 0;
+        }
+
+        .material-selector-table tbody tr {
+            cursor: pointer;
+        }
+
+        .material-selector-table tbody tr:hover {
+            background: #e8f4f8 !important;
+        }
+
+        .material-selector-table tbody tr.selected {
+            background: #d4edda !important;
+        }
     </style>
 </head>
 <body>
@@ -580,19 +684,19 @@
                 <div id="module-dashboard" class="module active">
                     <h3 class="section-title">系统概览</h3>
                     <div class="stats-row">
-                        <div class="stat-card">
+                        <div class="stat-card" onclick="switchModule('materials')">
                             <div class="stat-number" id="stat-total-materials">0</div>
                             <div class="stat-label">物料总数</div>
                         </div>
-                        <div class="stat-card">
+                        <div class="stat-card" onclick="switchModule('alerts')">
                             <div class="stat-number" id="stat-warning-count">0</div>
                             <div class="stat-label">即将过期</div>
                         </div>
-                        <div class="stat-card">
+                        <div class="stat-card" onclick="switchModule('alerts')">
                             <div class="stat-number" id="stat-expired-count">0</div>
                             <div class="stat-label">已过期</div>
                         </div>
-                        <div class="stat-card">
+                        <div class="stat-card" onclick="switchModule('inventory')">
                             <div class="stat-number" id="stat-low-stock">0</div>
                             <div class="stat-label">库存不足</div>
                         </div>
@@ -608,66 +712,87 @@
                 <div id="module-materials" class="module">
                     <h3 class="section-title">物料基础信息管理</h3>
                     
-                    <div class="card">
-                        <h4 style="margin-bottom: 15px; color: #2c3e50;">新增物料</h4>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>物料编码</label>
-                                <input type="text" class="form-control" id="material-code" placeholder="请输入物料编码">
-                            </div>
-                            <div class="form-group">
-                                <label>物料名称</label>
-                                <input type="text" class="form-control" id="material-name" placeholder="请输入物料名称">
-                            </div>
-                            <div class="form-group">
-                                <label>物料类型</label>
-                                <select class="form-control" id="material-type">
-                                    <option value="">请选择类型</option>
-                                    <option value="原材料">原材料</option>
-                                    <option value="半成品">半成品</option>
-                                    <option value="成品">成品</option>
-                                    <option value="包装材料">包装材料</option>
-                                    <option value="辅料">辅料</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>规格型号</label>
-                                <input type="text" class="form-control" id="material-spec" placeholder="请输入规格型号">
-                            </div>
-                            <div class="form-group">
-                                <label>单位</label>
-                                <select class="form-control" id="material-unit">
-                                    <option value="">请选择单位</option>
-                                    <option value="个">个</option>
-                                    <option value="件">件</option>
-                                    <option value="kg">kg</option>
-                                    <option value="g">g</option>
-                                    <option value="箱">箱</option>
-                                    <option value="瓶">瓶</option>
-                                    <option value="袋">袋</option>
-                                    <option value="米">米</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>安全库存</label>
-                                <input type="number" class="form-control" id="material-safe-stock" placeholder="请输入安全库存" min="0">
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>供应商</label>
-                                <input type="text" class="form-control" id="material-supplier" placeholder="请输入供应商">
-                            </div>
-                            <div class="form-group">
-                                <label>备注</label>
-                                <input type="text" class="form-control" id="material-remark" placeholder="请输入备注信息">
-                            </div>
-                        </div>
-                        <button class="btn btn-primary" onclick="addMaterial()">
+                    <div class="card-action-buttons">
+                        <button class="btn btn-primary" onclick="toggleMaterialForm()">
                             <i>➕</i> 新增物料
                         </button>
+                        <button class="btn btn-success" onclick="downloadMaterialTemplate()">
+                            <i>📄</i> 下载导入模板
+                        </button>
+                        <button class="btn btn-info" onclick="document.getElementById('material-import-file').click()">
+                            <i>📥</i> 批量导入
+                        </button>
+                        <input type="file" id="material-import-file" style="display: none;" accept=".json,.csv" onchange="importMaterials(event)">
+                        <button class="btn btn-warning" onclick="exportMaterials()">
+                            <i>📤</i> 导出数据
+                        </button>
+                    </div>
+
+                    <div class="card" id="material-form-card">
+                        <div class="card-header" onclick="toggleCard('material-form-content', 'material-form-toggle')">
+                            <h4 style="color: #2c3e50;">新增物料</h4>
+                            <span class="card-toggle collapsed" id="material-form-toggle">▼</span>
+                        </div>
+                        <div class="card-content collapsed" id="material-form-content">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>物料编码</label>
+                                    <input type="text" class="form-control" id="material-code" placeholder="请输入物料编码">
+                                </div>
+                                <div class="form-group">
+                                    <label>物料名称</label>
+                                    <input type="text" class="form-control" id="material-name" placeholder="请输入物料名称">
+                                </div>
+                                <div class="form-group">
+                                    <label>物料类型</label>
+                                    <select class="form-control" id="material-type">
+                                        <option value="">请选择类型</option>
+                                        <option value="原材料">原材料</option>
+                                        <option value="半成品">半成品</option>
+                                        <option value="成品">成品</option>
+                                        <option value="包装材料">包装材料</option>
+                                        <option value="辅料">辅料</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>规格型号</label>
+                                    <input type="text" class="form-control" id="material-spec" placeholder="请输入规格型号">
+                                </div>
+                                <div class="form-group">
+                                    <label>单位</label>
+                                    <select class="form-control" id="material-unit">
+                                        <option value="">请选择单位</option>
+                                        <option value="个">个</option>
+                                        <option value="件">件</option>
+                                        <option value="kg">kg</option>
+                                        <option value="g">g</option>
+                                        <option value="箱">箱</option>
+                                        <option value="瓶">瓶</option>
+                                        <option value="袋">袋</option>
+                                        <option value="米">米</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>安全库存</label>
+                                    <input type="number" class="form-control" id="material-safe-stock" placeholder="请输入安全库存" min="0">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>供应商</label>
+                                    <input type="text" class="form-control" id="material-supplier" placeholder="请输入供应商">
+                                </div>
+                                <div class="form-group">
+                                    <label>备注</label>
+                                    <input type="text" class="form-control" id="material-remark" placeholder="请输入备注信息">
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="addMaterial()">
+                                <i>➕</i> 新增物料
+                            </button>
+                        </div>
                     </div>
 
                     <div class="search-box">
@@ -707,51 +832,76 @@
                 <div id="module-batches" class="module">
                     <h3 class="section-title">批次与效期管理</h3>
                     
-                    <div class="card">
-                        <h4 style="margin-bottom: 15px; color: #2c3e50;">新增批次</h4>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>选择物料</label>
-                                <select class="form-control" id="batch-material">
-                                    <option value="">请选择物料</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>批次号</label>
-                                <input type="text" class="form-control" id="batch-number" placeholder="请输入批次号">
-                            </div>
-                            <div class="form-group">
-                                <label>生产日期</label>
-                                <input type="date" class="form-control" id="batch-production-date">
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>有效期至</label>
-                                <input type="date" class="form-control" id="batch-expiry-date">
-                            </div>
-                            <div class="form-group">
-                                <label>入库数量</label>
-                                <input type="number" class="form-control" id="batch-quantity" placeholder="请输入入库数量" min="0">
-                            </div>
-                            <div class="form-group">
-                                <label>入库日期</label>
-                                <input type="date" class="form-control" id="batch-inbound-date">
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>存放位置</label>
-                                <input type="text" class="form-control" id="batch-location" placeholder="请输入存放位置">
-                            </div>
-                            <div class="form-group">
-                                <label>备注</label>
-                                <input type="text" class="form-control" id="batch-remark" placeholder="请输入备注信息">
-                            </div>
-                        </div>
-                        <button class="btn btn-primary" onclick="addBatch()">
+                    <div class="card-action-buttons">
+                        <button class="btn btn-primary" onclick="toggleBatchForm()">
                             <i>➕</i> 新增批次
                         </button>
+                        <button class="btn btn-success" onclick="downloadBatchTemplate()">
+                            <i>📄</i> 下载导入模板
+                        </button>
+                        <button class="btn btn-info" onclick="document.getElementById('batch-import-file').click()">
+                            <i>📥</i> 批量导入
+                        </button>
+                        <input type="file" id="batch-import-file" style="display: none;" accept=".json,.csv" onchange="importBatches(event)">
+                        <button class="btn btn-warning" onclick="exportBatches()">
+                            <i>📤</i> 导出数据
+                        </button>
+                    </div>
+
+                    <div class="card" id="batch-form-card">
+                        <div class="card-header" onclick="toggleCard('batch-form-content', 'batch-form-toggle')">
+                            <h4 style="color: #2c3e50;">新增批次</h4>
+                            <span class="card-toggle collapsed" id="batch-form-toggle">▼</span>
+                        </div>
+                        <div class="card-content collapsed" id="batch-form-content">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>选择物料</label>
+                                    <div style="display: flex; gap: 10px;">
+                                        <input type="text" class="form-control" id="selected-material-display" placeholder="点击按钮选择物料" readonly style="flex: 1;">
+                                        <input type="hidden" id="batch-material">
+                                        <button type="button" class="material-selector-btn" onclick="openMaterialSelector('batch-material', 'selected-material-display')">
+                                            选择物料
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>批次号</label>
+                                    <input type="text" class="form-control" id="batch-number" placeholder="请输入批次号">
+                                </div>
+                                <div class="form-group">
+                                    <label>生产日期</label>
+                                    <input type="date" class="form-control" id="batch-production-date">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>有效期至</label>
+                                    <input type="date" class="form-control" id="batch-expiry-date">
+                                </div>
+                                <div class="form-group">
+                                    <label>入库数量</label>
+                                    <input type="number" class="form-control" id="batch-quantity" placeholder="请输入入库数量" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>入库日期</label>
+                                    <input type="date" class="form-control" id="batch-inbound-date">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>存放位置</label>
+                                    <input type="text" class="form-control" id="batch-location" placeholder="请输入存放位置">
+                                </div>
+                                <div class="form-group">
+                                    <label>备注</label>
+                                    <input type="text" class="form-control" id="batch-remark" placeholder="请输入备注信息">
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="addBatch()">
+                                <i>➕</i> 新增批次
+                            </button>
+                        </div>
                     </div>
 
                     <div class="filter-section">
@@ -1105,7 +1255,13 @@
             <input type="hidden" id="edit-batch-id">
             <div class="form-group">
                 <label>物料</label>
-                <select class="form-control" id="edit-batch-material"></select>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" class="form-control" id="edit-selected-material-display" placeholder="点击按钮选择物料" readonly style="flex: 1;">
+                    <input type="hidden" id="edit-batch-material">
+                    <button type="button" class="material-selector-btn" onclick="openMaterialSelector('edit-batch-material', 'edit-selected-material-display')">
+                        选择物料
+                    </button>
+                </div>
             </div>
             <div class="form-group">
                 <label>批次号</label>
@@ -1138,6 +1294,48 @@
             <div style="margin-top: 20px;">
                 <button class="btn btn-primary" onclick="saveBatchEdit()">保存</button>
                 <button class="btn btn-danger" onclick="closeModal('batch-modal')">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 物料选择弹窗 -->
+    <div id="material-selector-modal" class="modal">
+        <div class="modal-content modal-content-large">
+            <div class="modal-header">
+                <h3 class="modal-title">选择物料</h3>
+                <button class="modal-close" onclick="closeModal('material-selector-modal')">&times;</button>
+            </div>
+            <div class="material-selector-search">
+                <input type="text" class="form-control" id="material-selector-search" placeholder="搜索物料编码/名称/规格..." oninput="searchMaterialSelector()" style="max-width: 300px;">
+                <select class="form-control" id="material-selector-type-filter" onchange="searchMaterialSelector()" style="max-width: 150px;">
+                    <option value="">全部类型</option>
+                    <option value="原材料">原材料</option>
+                    <option value="半成品">半成品</option>
+                    <option value="成品">成品</option>
+                    <option value="包装材料">包装材料</option>
+                    <option value="辅料">辅料</option>
+                </select>
+            </div>
+            <div class="material-selector-table">
+                <table id="material-selector-table">
+                    <thead>
+                        <tr>
+                            <th>选择</th>
+                            <th>物料编码</th>
+                            <th>物料名称</th>
+                            <th>类型</th>
+                            <th>规格型号</th>
+                            <th>单位</th>
+                            <th>安全库存</th>
+                            <th>供应商</th>
+                        </tr>
+                    </thead>
+                    <tbody id="material-selector-tbody"></tbody>
+                </table>
+            </div>
+            <div style="margin-top: 20px; text-align: right;">
+                <button class="btn btn-primary" onclick="confirmMaterialSelection()">确认选择</button>
+                <button class="btn btn-danger" onclick="closeModal('material-selector-modal')">取消</button>
             </div>
         </div>
     </div>
@@ -2365,6 +2563,738 @@
                 }
             });
         });
+
+        // ============================================
+        // 新增功能：折叠/展开功能
+        // ============================================
+        function toggleCard(contentId, toggleId) {
+            const content = document.getElementById(contentId);
+            const toggle = document.getElementById(toggleId);
+            
+            if (content.classList.contains('collapsed')) {
+                content.classList.remove('collapsed');
+                toggle.classList.remove('collapsed');
+            } else {
+                content.classList.add('collapsed');
+                toggle.classList.add('collapsed');
+            }
+        }
+
+        function toggleMaterialForm() {
+            toggleCard('material-form-content', 'material-form-toggle');
+        }
+
+        function toggleBatchForm() {
+            toggleCard('batch-form-content', 'batch-form-toggle');
+        }
+
+        // ============================================
+        // 新增功能：物料批量导入导出
+        // ============================================
+        function downloadMaterialTemplate() {
+            const template = {
+                description: "物料导入模板",
+                fields: {
+                    code: "物料编码（必填）",
+                    name: "物料名称（必填）",
+                    type: "类型：原材料/半成品/成品/包装材料/辅料（必填）",
+                    spec: "规格型号",
+                    unit: "单位：个/件/kg/g/箱/瓶/袋/米（必填）",
+                    safeStock: "安全库存（数字，默认0）",
+                    supplier: "供应商",
+                    remark: "备注"
+                },
+                example: [
+                    {
+                        code: "MAT001",
+                        name: "示例物料A",
+                        type: "原材料",
+                        spec: "100g/袋",
+                        unit: "kg",
+                        safeStock: 50,
+                        supplier: "示例供应商",
+                        remark: "示例数据"
+                    }
+                ]
+            };
+
+            const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `物料导入模板_${formatDate(currentDate)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('物料导入模板下载成功', 'success');
+        }
+
+        function importMaterials(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    let importData;
+                    
+                    // 尝试解析JSON
+                    try {
+                        importData = JSON.parse(e.target.result);
+                    } catch (jsonError) {
+                        // 如果不是JSON，尝试解析CSV
+                        importData = parseCSV(e.target.result);
+                    }
+
+                    let materialsToImport = [];
+                    
+                    // 处理不同的导入格式
+                    if (Array.isArray(importData)) {
+                        materialsToImport = importData;
+                    } else if (importData.example && Array.isArray(importData.example)) {
+                        materialsToImport = importData.example;
+                    } else if (importData.data && Array.isArray(importData.data)) {
+                        materialsToImport = importData.data;
+                    } else {
+                        throw new Error('无法识别的数据格式');
+                    }
+
+                    let successCount = 0;
+                    let errorCount = 0;
+                    const errors = [];
+
+                    materialsToImport.forEach((item, index) => {
+                        // 验证必填字段
+                        if (!item.code || !item.name || !item.type || !item.unit) {
+                            errorCount++;
+                            errors.push(`第${index + 1}条：缺少必填字段（物料编码、名称、类型、单位）`);
+                            return;
+                        }
+
+                        // 检查编码重复
+                        if (materials.some(m => m.code === item.code)) {
+                            errorCount++;
+                            errors.push(`第${index + 1}条：物料编码 ${item.code} 已存在`);
+                            return;
+                        }
+
+                        // 创建新物料
+                        const material = {
+                            id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+                            code: item.code,
+                            name: item.name,
+                            type: item.type,
+                            spec: item.spec || '',
+                            unit: item.unit,
+                            safeStock: parseFloat(item.safeStock) || 0,
+                            supplier: item.supplier || '',
+                            remark: item.remark || '',
+                            createTime: formatDate(currentDate)
+                        };
+
+                        materials.push(material);
+                        successCount++;
+                    });
+
+                    if (successCount > 0) {
+                        saveData();
+                        renderMaterials();
+                        updateMaterialSelects();
+                        updateDashboard();
+                    }
+
+                    let message = `导入完成：成功 ${successCount} 条`;
+                    if (errorCount > 0) {
+                        message += `，失败 ${errorCount} 条`;
+                        console.error('导入错误:', errors);
+                    }
+
+                    showToast(message, successCount > 0 ? 'success' : 'error');
+
+                } catch (error) {
+                    showToast('数据格式错误，导入失败：' + error.message, 'error');
+                    console.error(error);
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function exportMaterials() {
+            const exportData = {
+                exportTime: formatDate(currentDate),
+                description: "物料数据导出",
+                data: materials.map(m => ({
+                    code: m.code,
+                    name: m.name,
+                    type: m.type,
+                    spec: m.spec,
+                    unit: m.unit,
+                    safeStock: m.safeStock,
+                    supplier: m.supplier,
+                    remark: m.remark,
+                    createTime: m.createTime
+                }))
+            };
+
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `物料数据_${formatDate(currentDate)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('物料数据导出成功', 'success');
+        }
+
+        // ============================================
+        // 新增功能：批次批量导入导出
+        // ============================================
+        function downloadBatchTemplate() {
+            const template = {
+                description: "批次导入模板",
+                fields: {
+                    materialCode: "物料编码（必填，需先存在于物料基础信息中）",
+                    batchNumber: "批次号（必填，唯一）",
+                    productionDate: "生产日期（格式：YYYY-MM-DD）",
+                    expiryDate: "有效期至（必填，格式：YYYY-MM-DD）",
+                    quantity: "数量（必填，数字）",
+                    inboundDate: "入库日期（格式：YYYY-MM-DD，默认当前日期）",
+                    location: "存放位置",
+                    remark: "备注"
+                },
+                example: [
+                    {
+                        materialCode: "MAT001",
+                        batchNumber: "B2026040101",
+                        productionDate: "2026-04-01",
+                        expiryDate: "2026-10-01",
+                        quantity: 100,
+                        inboundDate: "2026-04-01",
+                        location: "A区01货架",
+                        remark: "示例数据"
+                    }
+                ]
+            };
+
+            const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `批次导入模板_${formatDate(currentDate)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('批次导入模板下载成功', 'success');
+        }
+
+        function importBatches(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    let importData;
+                    
+                    // 尝试解析JSON
+                    try {
+                        importData = JSON.parse(e.target.result);
+                    } catch (jsonError) {
+                        // 如果不是JSON，尝试解析CSV
+                        importData = parseCSV(e.target.result);
+                    }
+
+                    let batchesToImport = [];
+                    
+                    // 处理不同的导入格式
+                    if (Array.isArray(importData)) {
+                        batchesToImport = importData;
+                    } else if (importData.example && Array.isArray(importData.example)) {
+                        batchesToImport = importData.example;
+                    } else if (importData.data && Array.isArray(importData.data)) {
+                        batchesToImport = importData.data;
+                    } else {
+                        throw new Error('无法识别的数据格式');
+                    }
+
+                    let successCount = 0;
+                    let errorCount = 0;
+                    const errors = [];
+
+                    batchesToImport.forEach((item, index) => {
+                        // 验证必填字段
+                        if (!item.materialCode || !item.batchNumber || !item.expiryDate || !item.quantity) {
+                            errorCount++;
+                            errors.push(`第${index + 1}条：缺少必填字段（物料编码、批次号、有效期、数量）`);
+                            return;
+                        }
+
+                        // 检查物料是否存在
+                        const material = materials.find(m => m.code === item.materialCode);
+                        if (!material) {
+                            errorCount++;
+                            errors.push(`第${index + 1}条：物料编码 ${item.materialCode} 不存在，请先导入物料基础信息`);
+                            return;
+                        }
+
+                        // 检查批次号重复
+                        if (batches.some(b => b.batchNumber === item.batchNumber)) {
+                            errorCount++;
+                            errors.push(`第${index + 1}条：批次号 ${item.batchNumber} 已存在`);
+                            return;
+                        }
+
+                        // 验证日期
+                        if (item.productionDate && new Date(item.expiryDate) <= new Date(item.productionDate)) {
+                            errorCount++;
+                            errors.push(`第${index + 1}条：有效期必须晚于生产日期`);
+                            return;
+                        }
+
+                        // 创建新批次
+                        const batch = {
+                            id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+                            materialId: material.id,
+                            batchNumber: item.batchNumber,
+                            productionDate: item.productionDate || '',
+                            expiryDate: item.expiryDate,
+                            quantity: parseFloat(item.quantity) || 0,
+                            inboundDate: item.inboundDate || formatDate(currentDate),
+                            location: item.location || '',
+                            remark: item.remark || '',
+                            createTime: formatDate(currentDate)
+                        };
+
+                        batches.push(batch);
+                        successCount++;
+                    });
+
+                    if (successCount > 0) {
+                        saveData();
+                        renderBatches();
+                        renderInventory();
+                        renderAlerts();
+                        updateBatchSelects();
+                        updateDashboard();
+                    }
+
+                    let message = `导入完成：成功 ${successCount} 条`;
+                    if (errorCount > 0) {
+                        message += `，失败 ${errorCount} 条`;
+                        console.error('导入错误:', errors);
+                    }
+
+                    showToast(message, successCount > 0 ? 'success' : 'error');
+
+                } catch (error) {
+                    showToast('数据格式错误，导入失败：' + error.message, 'error');
+                    console.error(error);
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function exportBatches() {
+            const exportData = {
+                exportTime: formatDate(currentDate),
+                description: "批次数据导出",
+                data: batches.map(b => {
+                    const material = materials.find(m => m.id === b.materialId);
+                    return {
+                        materialCode: material ? material.code : '',
+                        materialName: material ? material.name : '',
+                        batchNumber: b.batchNumber,
+                        productionDate: b.productionDate,
+                        expiryDate: b.expiryDate,
+                        quantity: b.quantity,
+                        unit: material ? material.unit : '',
+                        inboundDate: b.inboundDate,
+                        location: b.location,
+                        remark: b.remark,
+                        createTime: b.createTime
+                    };
+                })
+            };
+
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `批次数据_${formatDate(currentDate)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('批次数据导出成功', 'success');
+        }
+
+        // ============================================
+        // 新增功能：CSV解析辅助函数
+        // ============================================
+        function parseCSV(csvText) {
+            const lines = csvText.split('\n');
+            if (lines.length < 2) return [];
+
+            const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+            const data = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                if (!lines[i].trim()) continue;
+                
+                const values = lines[i].split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+                const obj = {};
+                
+                headers.forEach((header, index) => {
+                    // 尝试将数字字符串转换为数字
+                    const value = values[index] || '';
+                    if (!isNaN(value) && value !== '') {
+                        obj[header] = parseFloat(value);
+                    } else {
+                        obj[header] = value;
+                    }
+                });
+                
+                data.push(obj);
+            }
+
+            return data;
+        }
+
+        // ============================================
+        // 新增功能：物料选择弹窗
+        // ============================================
+        let currentMaterialTargetId = '';
+        let currentMaterialDisplayId = '';
+        let selectedMaterialId = null;
+
+        function openMaterialSelector(targetId, displayId) {
+            currentMaterialTargetId = targetId;
+            currentMaterialDisplayId = displayId;
+            selectedMaterialId = null;
+            
+            // 预选中当前已选择的物料
+            const currentId = document.getElementById(targetId).value;
+            if (currentId) {
+                selectedMaterialId = currentId;
+            }
+
+            // 清空搜索框
+            document.getElementById('material-selector-search').value = '';
+            document.getElementById('material-selector-type-filter').value = '';
+
+            // 渲染表格
+            renderMaterialSelectorTable();
+            
+            openModal('material-selector-modal');
+        }
+
+        function searchMaterialSelector() {
+            renderMaterialSelectorTable();
+        }
+
+        function renderMaterialSelectorTable() {
+            const tbody = document.getElementById('material-selector-tbody');
+            const searchValue = document.getElementById('material-selector-search').value.toLowerCase();
+            const typeFilter = document.getElementById('material-selector-type-filter').value;
+
+            let filteredMaterials = materials.filter(material => {
+                const matchSearch = !searchValue || 
+                    material.code.toLowerCase().includes(searchValue) ||
+                    material.name.toLowerCase().includes(searchValue) ||
+                    (material.spec && material.spec.toLowerCase().includes(searchValue));
+                const matchType = !typeFilter || material.type === typeFilter;
+                return matchSearch && matchType;
+            });
+
+            if (filteredMaterials.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="empty-state" style="padding: 30px;">
+                            <p>暂无物料数据</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filteredMaterials.map(material => `
+                <tr class="${selectedMaterialId === material.id ? 'selected' : ''}" onclick="selectMaterialRow('${material.id}', this)">
+                    <td>
+                        <input type="radio" name="material-select" ${selectedMaterialId === material.id ? 'checked' : ''} 
+                               onchange="selectMaterial('${material.id}')" style="cursor: pointer;">
+                    </td>
+                    <td>${material.code}</td>
+                    <td>${material.name}</td>
+                    <td>${material.type}</td>
+                    <td>${material.spec || '-'}</td>
+                    <td>${material.unit}</td>
+                    <td>${material.safeStock}</td>
+                    <td>${material.supplier || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function selectMaterialRow(id, rowElement) {
+            // 移除其他行的选中状态
+            document.querySelectorAll('#material-selector-tbody tr').forEach(tr => {
+                tr.classList.remove('selected');
+                const radio = tr.querySelector('input[type="radio"]');
+                if (radio) radio.checked = false;
+            });
+
+            // 设置当前行选中
+            rowElement.classList.add('selected');
+            const radio = rowElement.querySelector('input[type="radio"]');
+            if (radio) radio.checked = true;
+            
+            selectedMaterialId = id;
+        }
+
+        function selectMaterial(id) {
+            selectedMaterialId = id;
+            
+            // 更新行的选中状态
+            document.querySelectorAll('#material-selector-tbody tr').forEach(tr => {
+                tr.classList.remove('selected');
+            });
+
+            const selectedRadio = document.querySelector(`#material-selector-tbody input[value="${id}"]`);
+            if (selectedRadio) {
+                const row = selectedRadio.closest('tr');
+                if (row) row.classList.add('selected');
+            }
+        }
+
+        function confirmMaterialSelection() {
+            if (!selectedMaterialId) {
+                showToast('请选择一个物料', 'error');
+                return;
+            }
+
+            const material = materials.find(m => m.id === selectedMaterialId);
+            if (!material) {
+                showToast('物料不存在', 'error');
+                return;
+            }
+
+            // 设置隐藏字段的值
+            document.getElementById(currentMaterialTargetId).value = selectedMaterialId;
+            
+            // 设置显示字段
+            const displayText = `${material.code} - ${material.name} (${material.type})`;
+            document.getElementById(currentMaterialDisplayId).value = displayText;
+
+            closeModal('material-selector-modal');
+            showToast('物料选择成功', 'success');
+        }
+
+        // ============================================
+        // 修复：重写 editBatch 函数以支持新的物料选择器
+        // ============================================
+        const originalEditBatch = editBatch;
+        editBatch = function(id) {
+            const batch = batches.find(b => b.id === id);
+            if (!batch) return;
+
+            // 更新编辑模态框的物料选择
+            const materialSelect = document.getElementById('edit-batch-material');
+            materialSelect.innerHTML = materials.map(m => 
+                `<option value="${m.id}">${m.code} - ${m.name}</option>`
+            ).join('');
+
+            document.getElementById('edit-batch-id').value = batch.id;
+            document.getElementById('edit-batch-material').value = batch.materialId;
+            document.getElementById('edit-batch-number').value = batch.batchNumber;
+            document.getElementById('edit-batch-production-date').value = batch.productionDate || '';
+            document.getElementById('edit-batch-expiry-date').value = batch.expiryDate;
+            document.getElementById('edit-batch-quantity').value = batch.quantity;
+            document.getElementById('edit-batch-inbound-date').value = batch.inboundDate || '';
+            document.getElementById('edit-batch-location').value = batch.location || '';
+            document.getElementById('edit-batch-remark').value = batch.remark || '';
+
+            // 设置物料显示
+            const material = materials.find(m => m.id === batch.materialId);
+            if (material) {
+                const displayText = `${material.code} - ${material.name} (${material.type})`;
+                document.getElementById('edit-selected-material-display').value = displayText;
+            }
+
+            openModal('batch-modal');
+        };
+
+        // ============================================
+        // 修复：一级预警物料显示问题
+        // ============================================
+        // 重写 renderAlerts 函数，将 status === 'danger' 的物料放到一级预警中
+        const originalRenderAlerts = renderAlerts;
+        renderAlerts = function() {
+            // 一级预警：已过期 (status === 'expired') 和 紧急 (status === 'danger')
+            const level1Batches = batches.filter(batch => {
+                const status = getExpiryStatus(batch.expiryDate);
+                return status.status === 'expired' || status.status === 'danger';
+            });
+
+            const expiredTbody = document.getElementById('expired-alerts-tbody');
+            if (level1Batches.length === 0) {
+                expiredTbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="empty-state">
+                            <i>✅</i>
+                            <p>暂无一级预警物料</p>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                expiredTbody.innerHTML = level1Batches.map(batch => {
+                    const material = materials.find(m => m.id === batch.materialId);
+                    if (!material) return '';
+
+                    const status = getExpiryStatus(batch.expiryDate);
+                    const daysText = status.days < 0 ? `已过期${Math.abs(status.days)}天` : `剩余${status.days}天`;
+                    
+                    return `
+                        <tr class="highlight-row">
+                            <td>${material.code}</td>
+                            <td>${material.name}</td>
+                            <td>${batch.batchNumber}</td>
+                            <td>${batch.expiryDate}</td>
+                            <td><span class="status-badge ${status.class}">${daysText}</span></td>
+                            <td>${batch.quantity}</td>
+                            <td>${material.unit}</td>
+                            <td>${batch.location || '-'}</td>
+                            <td>
+                                <button class="btn btn-danger action-btn" onclick="handleExpiredBatch('${batch.id}')">处理</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 二级预警：即将过期 (status === 'warning')
+            const warningBatches = batches.filter(batch => {
+                const status = getExpiryStatus(batch.expiryDate);
+                return status.status === 'warning';
+            });
+
+            const warningTbody = document.getElementById('warning-alerts-tbody');
+            if (warningBatches.length === 0) {
+                warningTbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="empty-state">
+                            <i>✅</i>
+                            <p>暂无即将过期物料</p>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                warningTbody.innerHTML = warningBatches.map(batch => {
+                    const material = materials.find(m => m.id === batch.materialId);
+                    if (!material) return '';
+
+                    const status = getExpiryStatus(batch.expiryDate);
+                    return `
+                        <tr>
+                            <td>${material.code}</td>
+                            <td>${material.name}</td>
+                            <td>${batch.batchNumber}</td>
+                            <td>${batch.expiryDate}</td>
+                            <td><span class="status-badge ${status.class}">${status.days}天</span></td>
+                            <td>${batch.quantity}</td>
+                            <td>${material.unit}</td>
+                            <td>${batch.location || '-'}</td>
+                            <td>
+                                <button class="btn btn-warning action-btn" onclick="editBatch('${batch.id}')">查看</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 三级预警：提醒 (status === 'reminder')
+            const reminderBatches = batches.filter(batch => {
+                const status = getExpiryStatus(batch.expiryDate);
+                return status.status === 'reminder';
+            });
+
+            const reminderTbody = document.getElementById('reminder-alerts-tbody');
+            if (reminderBatches.length === 0) {
+                reminderTbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <i>✅</i>
+                            <p>暂无提醒物料</p>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                reminderTbody.innerHTML = reminderBatches.map(batch => {
+                    const material = materials.find(m => m.id === batch.materialId);
+                    if (!material) return '';
+
+                    const status = getExpiryStatus(batch.expiryDate);
+                    return `
+                        <tr>
+                            <td>${material.code}</td>
+                            <td>${material.name}</td>
+                            <td>${batch.batchNumber}</td>
+                            <td>${batch.expiryDate}</td>
+                            <td><span class="status-badge ${status.class}">${status.days}天</span></td>
+                            <td>${batch.quantity}</td>
+                            <td>${material.unit}</td>
+                            <td>${batch.location || '-'}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        };
+
+        // ============================================
+        // 修复：updateDashboard 函数，正确统计预警数量
+        // ============================================
+        const originalUpdateDashboard = updateDashboard;
+        updateDashboard = function() {
+            // 物料总数
+            document.getElementById('stat-total-materials').textContent = materials.length;
+
+            // 计算预警数量
+            let warningCount = 0; // 二级预警（即将过期 - warning）
+            let expiredCount = 0; // 一级预警（已过期 + 紧急 - expired + danger）
+            let lowStockCount = 0;
+
+            batches.forEach(batch => {
+                const material = materials.find(m => m.id === batch.materialId);
+                if (!material) return;
+
+                const status = getExpiryStatus(batch.expiryDate);
+                if (status.status === 'warning') {
+                    warningCount++;
+                }
+                if (status.status === 'expired' || status.status === 'danger') {
+                    expiredCount++;
+                }
+            });
+
+            // 检查库存不足
+            materials.forEach(material => {
+                const totalStock = getMaterialTotalStock(material.id);
+                if (totalStock <= material.safeStock) {
+                    lowStockCount++;
+                }
+            });
+
+            document.getElementById('stat-warning-count').textContent = warningCount;
+            document.getElementById('stat-expired-count').textContent = expiredCount;
+            document.getElementById('stat-low-stock').textContent = lowStockCount;
+
+            // 显示最近预警
+            renderRecentAlerts();
+        };
 
         // 页面加载时初始化
         document.addEventListener('DOMContentLoaded', init);

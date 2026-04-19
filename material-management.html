@@ -842,7 +842,7 @@
                         <button class="btn btn-info" onclick="document.getElementById('material-import-file').click()">
                             <i>📥</i> 批量导入
                         </button>
-                        <input type="file" id="material-import-file" style="display: none;" accept=".json,.csv" onchange="importMaterials(event)">
+                        <input type="file" id="material-import-file" style="display: none;" accept=".xlsx,.csv" onchange="importMaterials(event)">
                         <button class="btn btn-warning" onclick="exportMaterials()">
                             <i>📤</i> 导出数据
                         </button>
@@ -962,7 +962,7 @@
                         <button class="btn btn-info" onclick="document.getElementById('batch-import-file').click()">
                             <i>📥</i> 批量导入
                         </button>
-                        <input type="file" id="batch-import-file" style="display: none;" accept=".json,.csv" onchange="importBatches(event)">
+                        <input type="file" id="batch-import-file" style="display: none;" accept=".xlsx,.csv" onchange="importBatches(event)">
                         <button class="btn btn-warning" onclick="exportBatches()">
                             <i>📤</i> 导出数据
                         </button>
@@ -1098,7 +1098,7 @@
                     </div>
 
                     <div class="card">
-                        <h4 style="margin-bottom: 15px; color: #2c3e50;">已过期物料（一级预警）</h4>
+                        <h4 style="margin-bottom: 15px; color: #2c3e50;">已过期物料</h4>
                         <div class="table-container">
                             <table id="expired-alerts-table">
                                 <thead>
@@ -1108,6 +1108,7 @@
                                         <th>批次号</th>
                                         <th>有效期至</th>
                                         <th>过期天数</th>
+                                        <th>效期状态</th>
                                         <th>数量</th>
                                         <th>单位</th>
                                         <th>存放位置</th>
@@ -1120,7 +1121,7 @@
                     </div>
 
                     <div class="card">
-                        <h4 style="margin-bottom: 15px; color: #2c3e50;">即将过期物料（二级预警）</h4>
+                        <h4 style="margin-bottom: 15px; color: #2c3e50;">一级预警物料</h4>
                         <div class="table-container">
                             <table id="warning-alerts-table">
                                 <thead>
@@ -1130,6 +1131,7 @@
                                         <th>批次号</th>
                                         <th>有效期至</th>
                                         <th>剩余天数</th>
+                                        <th>效期状态</th>
                                         <th>数量</th>
                                         <th>单位</th>
                                         <th>存放位置</th>
@@ -1142,9 +1144,9 @@
                     </div>
 
                     <div class="card">
-                        <h4 style="margin-bottom: 15px; color: #2c3e50;">提醒物料（三级预警）</h4>
+                        <h4 style="margin-bottom: 15px; color: #2c3e50;">二级预警物料</h4>
                         <div class="table-container">
-                            <table id="reminder-alerts-table">
+                            <table id="level2-alerts-table">
                                 <thead>
                                     <tr>
                                         <th>物料编码</th>
@@ -1152,12 +1154,35 @@
                                         <th>批次号</th>
                                         <th>有效期至</th>
                                         <th>剩余天数</th>
+                                        <th>效期状态</th>
                                         <th>数量</th>
                                         <th>单位</th>
                                         <th>存放位置</th>
                                     </tr>
                                 </thead>
-                                <tbody id="reminder-alerts-tbody"></tbody>
+                                <tbody id="level2-alerts-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h4 style="margin-bottom: 15px; color: #2c3e50;">三级预警物料</h4>
+                        <div class="table-container">
+                            <table id="level3-alerts-table">
+                                <thead>
+                                    <tr>
+                                        <th>物料编码</th>
+                                        <th>物料名称</th>
+                                        <th>批次号</th>
+                                        <th>有效期至</th>
+                                        <th>剩余天数</th>
+                                        <th>效期状态</th>
+                                        <th>数量</th>
+                                        <th>单位</th>
+                                        <th>存放位置</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="level3-alerts-tbody"></tbody>
                             </table>
                         </div>
                     </div>
@@ -2130,7 +2155,7 @@
             if (expiredBatches.length === 0) {
                 expiredTbody.innerHTML = `
                     <tr>
-                        <td colspan="9" class="empty-state">
+                        <td colspan="10" class="empty-state">
                             <i>✅</i>
                             <p>暂无已过期物料</p>
                         </td>
@@ -2149,6 +2174,7 @@
                             <td>${batch.batchNumber}</td>
                             <td>${batch.expiryDate}</td>
                             <td><span class="status-badge status-expired">${Math.abs(status.days)}天</span></td>
+                            <td><span class="status-badge status-expired">${status.text}</span></td>
                             <td>${batch.quantity}</td>
                             <td>${material.unit}</td>
                             <td>${batch.location || '-'}</td>
@@ -2160,35 +2186,36 @@
                 }).join('');
             }
 
-            // 即将过期（二级预警）
-            const warningBatches = batches.filter(batch => {
+            // 一级预警
+            const level1Batches = batches.filter(batch => {
                 const status = getExpiryStatus(batch.expiryDate);
-                return status.status === 'warning' || status.status === 'danger';
+                return status.status === 'level1';
             });
 
-            const warningTbody = document.getElementById('warning-alerts-tbody');
-            if (warningBatches.length === 0) {
-                warningTbody.innerHTML = `
+            const level1Tbody = document.getElementById('warning-alerts-tbody');
+            if (level1Batches.length === 0) {
+                level1Tbody.innerHTML = `
                     <tr>
-                        <td colspan="9" class="empty-state">
+                        <td colspan="10" class="empty-state">
                             <i>✅</i>
-                            <p>暂无即将过期物料</p>
+                            <p>暂无一级预警物料</p>
                         </td>
                     </tr>
                 `;
             } else {
-                warningTbody.innerHTML = warningBatches.map(batch => {
+                level1Tbody.innerHTML = level1Batches.map(batch => {
                     const material = materials.find(m => m.id === batch.materialId);
                     if (!material) return '';
 
                     const status = getExpiryStatus(batch.expiryDate);
                     return `
-                        <tr class="${status.status === 'danger' ? 'highlight-row' : ''}">
+                        <tr class="highlight-row">
                             <td>${material.code}</td>
                             <td>${material.name}</td>
                             <td>${batch.batchNumber}</td>
                             <td>${batch.expiryDate}</td>
                             <td><span class="status-badge ${status.class}">${status.days}天</span></td>
+                            <td><span class="status-badge ${status.class}">${status.text}</span></td>
                             <td>${batch.quantity}</td>
                             <td>${material.unit}</td>
                             <td>${batch.location || '-'}</td>
@@ -2200,24 +2227,24 @@
                 }).join('');
             }
 
-            // 提醒（三级预警）
-            const reminderBatches = batches.filter(batch => {
+            // 二级预警
+            const level2Batches = batches.filter(batch => {
                 const status = getExpiryStatus(batch.expiryDate);
-                return status.status === 'reminder';
+                return status.status === 'level2';
             });
 
-            const reminderTbody = document.getElementById('reminder-alerts-tbody');
-            if (reminderBatches.length === 0) {
-                reminderTbody.innerHTML = `
+            const level2Tbody = document.getElementById('level2-alerts-tbody');
+            if (level2Batches.length === 0) {
+                level2Tbody.innerHTML = `
                     <tr>
-                        <td colspan="8" class="empty-state">
+                        <td colspan="9" class="empty-state">
                             <i>✅</i>
-                            <p>暂无提醒物料</p>
+                            <p>暂无二级预警物料</p>
                         </td>
                     </tr>
                 `;
             } else {
-                reminderTbody.innerHTML = reminderBatches.map(batch => {
+                level2Tbody.innerHTML = level2Batches.map(batch => {
                     const material = materials.find(m => m.id === batch.materialId);
                     if (!material) return '';
 
@@ -2229,6 +2256,45 @@
                             <td>${batch.batchNumber}</td>
                             <td>${batch.expiryDate}</td>
                             <td><span class="status-badge ${status.class}">${status.days}天</span></td>
+                            <td><span class="status-badge ${status.class}">${status.text}</span></td>
+                            <td>${batch.quantity}</td>
+                            <td>${material.unit}</td>
+                            <td>${batch.location || '-'}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 三级预警
+            const level3Batches = batches.filter(batch => {
+                const status = getExpiryStatus(batch.expiryDate);
+                return status.status === 'level3';
+            });
+
+            const level3Tbody = document.getElementById('level3-alerts-tbody');
+            if (level3Batches.length === 0) {
+                level3Tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="empty-state">
+                            <i>✅</i>
+                            <p>暂无三级预警物料</p>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                level3Tbody.innerHTML = level3Batches.map(batch => {
+                    const material = materials.find(m => m.id === batch.materialId);
+                    if (!material) return '';
+
+                    const status = getExpiryStatus(batch.expiryDate);
+                    return `
+                        <tr>
+                            <td>${material.code}</td>
+                            <td>${material.name}</td>
+                            <td>${batch.batchNumber}</td>
+                            <td>${batch.expiryDate}</td>
+                            <td><span class="status-badge ${status.class}">${status.days}天</span></td>
+                            <td><span class="status-badge ${status.class}">${status.text}</span></td>
                             <td>${batch.quantity}</td>
                             <td>${material.unit}</td>
                             <td>${batch.location || '-'}</td>
@@ -2722,42 +2788,30 @@
         // 新增功能：物料批量导入导出
         // ============================================
         function downloadMaterialTemplate() {
-            const template = {
-                description: "物料导入模板",
-                fields: {
-                    code: "物料编码（必填）",
-                    name: "物料名称（必填）",
-                    type: "类型：原材料/半成品/成品/包装材料/辅料（必填）",
-                    spec: "规格型号",
-                    unit: "单位：个/件/kg/g/箱/瓶/袋/米（必填）",
-                    safeStock: "安全库存（数字，默认0）",
-                    supplier: "供应商",
-                    remark: "备注"
-                },
-                example: [
-                    {
-                        code: "MAT001",
-                        name: "示例物料A",
-                        type: "原材料",
-                        spec: "100g/袋",
-                        unit: "kg",
-                        safeStock: 50,
-                        supplier: "示例供应商",
-                        remark: "示例数据"
-                    }
-                ]
-            };
-
-            const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' });
+            // 物料导入模板（CSV格式，Excel可打开）
+            const headers = ['物料编码', '物料名称', '类型', '规格型号', '单位', '安全库存', '供应商', '备注'];
+            const example = [
+                ['MAT001', '示例物料A', '原材料', '100g/袋', 'kg', '50', '示例供应商', '示例数据']
+            ];
+            
+            // 构建CSV内容
+            let csvContent = headers.join(',') + '\n';
+            example.forEach(row => {
+                csvContent += row.join(',') + '\n';
+            });
+            
+            // 添加BOM以支持中文
+            const BOM = '\uFEFF';
+            const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `物料导入模板_${formatDate(currentDate)}.json`;
+            a.download = `物料导入模板_${formatDate(currentDate)}.xlsx`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast('物料导入模板下载成功', 'success');
+            showToast('物料导入模板下载成功（.xlsx格式，Excel可直接打开）', 'success');
         }
 
         function importMaterials(event) {
@@ -2884,42 +2938,30 @@
         // 新增功能：批次批量导入导出
         // ============================================
         function downloadBatchTemplate() {
-            const template = {
-                description: "批次导入模板",
-                fields: {
-                    materialCode: "物料编码（必填，需先存在于物料基础信息中）",
-                    batchNumber: "批次号（必填，唯一）",
-                    productionDate: "生产日期（格式：YYYY-MM-DD）",
-                    expiryDate: "有效期至（必填，格式：YYYY-MM-DD）",
-                    quantity: "数量（必填，数字）",
-                    inboundDate: "入库日期（格式：YYYY-MM-DD，默认当前日期）",
-                    location: "存放位置",
-                    remark: "备注"
-                },
-                example: [
-                    {
-                        materialCode: "MAT001",
-                        batchNumber: "B2026040101",
-                        productionDate: "2026-04-01",
-                        expiryDate: "2026-10-01",
-                        quantity: 100,
-                        inboundDate: "2026-04-01",
-                        location: "A区01货架",
-                        remark: "示例数据"
-                    }
-                ]
-            };
-
-            const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' });
+            // 批次导入模板（CSV格式，Excel可打开）
+            const headers = ['物料编码', '批次号', '生产日期', '有效期至', '数量', '入库日期', '存放位置', '备注'];
+            const example = [
+                ['MAT001', 'B2026040101', '2026-04-01', '2026-10-01', '100', '2026-04-01', 'A区01货架', '示例数据']
+            ];
+            
+            // 构建CSV内容
+            let csvContent = headers.join(',') + '\n';
+            example.forEach(row => {
+                csvContent += row.join(',') + '\n';
+            });
+            
+            // 添加BOM以支持中文
+            const BOM = '\uFEFF';
+            const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `批次导入模板_${formatDate(currentDate)}.json`;
+            a.download = `批次导入模板_${formatDate(currentDate)}.xlsx`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast('批次导入模板下载成功', 'success');
+            showToast('批次导入模板下载成功（.xlsx格式，Excel可直接打开）', 'success');
         }
 
         function importBatches(event) {
